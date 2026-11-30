@@ -10,8 +10,12 @@ Parafarmaco, Locazioni, Vari) invece che per modalità (RID, RIBA, Bonifico, rim
   con tutte le righe fornitori del totale uscite, usato solo dal controllo `cache_coerente`.
 - `carica.py`: il controllo somma l'elenco `fornitori` (un'etichetta assente si salta) più lo Scaduto; vale anche
   la vecchia forma con `fornitori_rid/riba/bo`.
-- Effetto: nessuna variazione dei numeri della proposta (il motore ricalcola i fornitori dallo scadenzario); sparisce
-  il falso avviso di `cache_coerente` (da 45 a 16 giorni sul Report del 30/11: restano le differenze vere).
+- Effetto delle righe per conto: nessuno sui numeri (il motore ricalcola i fornitori dallo scadenzario); sparisce
+  il falso avviso di `cache_coerente`.
+- **"Pagamenti anticipati per acquisti merce"** (la ex riga "Fornitori RID", rinominata nel Report): previsioni di
+  pagamenti anticipati inserite a mano, ora lette come uscita fissa alla loro data (come le righe a budget, mai spostate).
+  Prima il motore le ignorava: sul Report del 30/11 un'uscita di 400.000 € il 01/12 non entrava nel piano.
+  **Il Report va rinominato** prima di aggiornare il pacchetto: senza quella riga il run si ferma con errore.
 - Il motore continua a includere le scadenze dei fornitori su conti diversi dai tre (es. Debiti vs Enti Tributari),
   che il Report non conta nelle righe per conto (deciso 30/11).
 - Un Report precedente (senza la riga Unicredit) non si legge più con questa configurazione.

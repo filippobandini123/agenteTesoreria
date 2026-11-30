@@ -54,9 +54,9 @@ previsione:
       # le ricalcola dalla tabella (vedi §3) perché saranno modificate.
       # Righe fornitori della previsione (solo per il controllo cache_coerente): tutte quelle che entrano
       # nel TOTALE USCITE. Dal Report 2026-27 (30/11) i fornitori sono per conto (Farmaco, Locazioni, Vari);
-      # le righe per modalità (RID, RIBA, Bonifico) restano nel foglio, vuote. Un'etichetta assente si salta.
+      # le righe RIBA e Bonifico restano nel foglio, vuote; la ex "Fornitori RID" è diventata "Pagamenti anticipati
+      # per acquisti merce", una riga fissa (sopra). Un'etichetta assente si salta.
       fornitori:
-        - "Fornitori RID"
         - "Fornitori RIBA"
         - "Fornitori Bonifico e Rimessa Diretta"
         - "Fornitori Farmaco e Parafarmaco"
@@ -79,6 +79,7 @@ previsione:
         - "Investimenti apertura PV"
         - "Altro"
         - "Rimborso anticipo CA"
+        - "Pagamenti anticipati per acquisti merce"   # ex "Fornitori RID" (30/11): previsioni inserite a mano
 
     # Punto di partenza: ultimo giorno a CONSUNTIVO.
     # Rilevato automaticamente: è l'ultima colonna in cui la riga

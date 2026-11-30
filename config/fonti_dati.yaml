@@ -1,9 +1,10 @@
 # =====================================================================
 #  fonti_dati.yaml — Dove il motore legge e scrive
-#  Ricavato da "Report_di_cassa_giornaliero_2025_rev_2.xlsx" (ottobre 2026)
+#  Ricavato da "Report_di_cassa_giornaliero_2025_rev_2.xlsx" (ottobre 2026),
+#  aggiornato su "Report_di_cassa_giornaliero_2026-27.xlsx" (30/11/2026)
 # =====================================================================
 
-versione: "0.1.0"
+versione: "0.2.0"
 
 # ---------------------------------------------------------------------
 # 1. ACCESSO AI FILE (copia OneDrive → container Hermes)
@@ -46,13 +47,21 @@ previsione:
         - "Incassi PV (causali VB e IP Intesa)"
         - "Incassi Pos - Intesa (causale IP Intesa POS)"
         - "Incassi POS - Credit Agricole (causale IP CA)"
+        - "Incassi POS - Unicredit (causale IP)"      # aggiunta nel Report 2026-27 (30/11)
         - "Incassi Clienti (causale 102)"
         - "Incassi ECOMMERCE (causali INE e IS)"
       # Righe calcolate dallo scadenzario: il motore NON le usa dalla cache,
       # le ricalcola dalla tabella (vedi §3) perché saranno modificate.
-      fornitori_rid:    "Fornitori RID"
-      fornitori_riba:   "Fornitori RIBA"
-      fornitori_bo:     "Fornitori Bonifico e Rimessa Diretta"
+      # Righe fornitori della previsione (solo per il controllo cache_coerente): tutte quelle che entrano
+      # nel TOTALE USCITE. Dal Report 2026-27 (30/11) i fornitori sono per conto (Farmaco, Locazioni, Vari);
+      # le righe RIBA e Bonifico restano nel foglio, vuote; la ex "Fornitori RID" è diventata "Pagamenti anticipati
+      # per acquisti merce", una riga fissa (sopra). Un'etichetta assente si salta.
+      fornitori:
+        - "Fornitori RIBA"
+        - "Fornitori Bonifico e Rimessa Diretta"
+        - "Fornitori Farmaco e Parafarmaco"
+        - "Fornitori Locazioni"
+        - "Fornitori Vari"
       scaduto:          "Scaduto"
       incassi_clienti:  "Incassi Clienti (causale 102)"
       # Righe fisse da budget (entrano nel saldo, mai spostate)
@@ -70,6 +79,7 @@ previsione:
         - "Investimenti apertura PV"
         - "Altro"
         - "Rimborso anticipo CA"
+        - "Pagamenti anticipati per acquisti merce"   # ex "Fornitori RID" (30/11): previsioni inserite a mano
 
     # Punto di partenza: ultimo giorno a CONSUNTIVO.
     # Rilevato automaticamente: è l'ultima colonna in cui la riga

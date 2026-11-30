@@ -3,6 +3,27 @@
 Versioni del pacchetto Tesoriere (agente, motore, console). Per ogni versione: cosa cambia e, se serve, l'ordine
 dell'aggiornamento. **⚠ migrazione prima** = eseguire la migrazione del database *prima* di aggiornare il codice.
 
+## 0.6.3 — 30/11/2026 — Report di cassa 2026-27
+Il Report ha una riga di incasso in più e i fornitori della previsione divisi per conto (righe Farmaco e
+Parafarmaco, Locazioni, Vari) invece che per modalità (RID, RIBA, Bonifico, rimaste vuote).
+- `fonti_dati.yaml` (versione 0.2.0): entrata "Incassi POS - Unicredit (causale IP)"; nuovo elenco `righe.fornitori`
+  con tutte le righe fornitori del totale uscite, usato solo dal controllo `cache_coerente`.
+- `carica.py`: il controllo somma l'elenco `fornitori` (un'etichetta assente si salta) più lo Scaduto; vale anche
+  la vecchia forma con `fornitori_rid/riba/bo`.
+- Effetto delle righe per conto: nessuno sui numeri (il motore ricalcola i fornitori dallo scadenzario); sparisce
+  il falso avviso di `cache_coerente`.
+- **"Pagamenti anticipati per acquisti merce"** (la ex riga "Fornitori RID", rinominata nel Report): previsioni di
+  pagamenti anticipati inserite a mano, ora lette come uscita fissa alla loro data (come le righe a budget, mai spostate).
+  Prima il motore le ignorava: sul Report del 30/11 un'uscita di 400.000 € il 01/12 non entrava nel piano.
+  Verifica (Report e anagrafica del 30/11): scoperto del piano da regole da 298.741,26 € a 698.741,26 €; tagli da 40
+  (324.803,30 €) a 52 (493.022,28 €); classe 0 e accordi oltre il fido dal 09/12 (prima mai), scoperto massimo
+  205.718,98 € il 01/01/2027, 9 giorni.
+  **Il Report va rinominato** prima di aggiornare il pacchetto: senza quella riga il run si ferma con errore.
+- Il motore continua a includere le scadenze dei fornitori su conti diversi dai tre (es. Debiti vs Enti Tributari),
+  che il Report non conta nelle righe per conto (deciso 30/11).
+- Un Report precedente (senza la riga Unicredit) non si legge più con questa configurazione.
+- Nessuna migrazione del database.
+
 ## 0.6.2 — 10/11/2026 — Ambiente stabile e skill unica
 Contesto: dopo una ricostruzione del container il venv si è rotto (puntava al Python dell'immagine, cambiato da
 3.14.7 a 3.14.9) e l'agente seguiva una copia della skill riscritta dal curator di Hermes con percorsi `/data` inesistenti.

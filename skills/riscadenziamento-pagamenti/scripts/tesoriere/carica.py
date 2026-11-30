@@ -84,7 +84,11 @@ def carica_previsione(path: Path, fonti: dict) -> Previsione:
     r_saldo = riga(righe["saldo_finale"])
     r_entr = [riga(x) for x in righe["entrate"]]
     r_fisse = [riga(x) for x in righe["fisse_budget"]]
-    r_forn = [riga(righe[k]) for k in ("fornitori_rid", "fornitori_riba", "fornitori_bo", "scaduto")]
+    # righe fornitori in cache (solo controllo): elenco `fornitori` + Scaduto; un'etichetta assente si salta,
+    # così lo stesso fonti_dati.yaml legge Report con righe per modalità o per conto
+    spec_forn = list(righe.get("fornitori") or [righe[k] for k in ("fornitori_rid", "fornitori_riba", "fornitori_bo")
+                                                  if k in righe]) + [righe["scaduto"]]
+    r_forn = sorted({riga(x) for x in spec_forn if isinstance(x, dict) or str(x).strip().lower() in etichette})
     r_ini, r_te, r_tu = riga(righe["saldo_iniziale"]), riga(righe["totale_entrate"]), riga(righe["totale_uscite"])
 
     def v(r, c):

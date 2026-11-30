@@ -49,6 +49,7 @@ CAMPI_ACCORDO = {
     "data_pagamento_scaduto": "Pagamento scaduto", "note": "Note", "ragione_sociale": "Ragione sociale",
 }
 NON_PAGATE = ("non_collocabile", "tagliata_non_collocabile", "non_collocabile_invariata", "fuori_orizzonte",
+              "parcheggio_fuori_orizzonte",
               "congelata_accordo", "sospesa", "importo_zero", "nota_credito_non_compensata", "congelata")
 
 
@@ -269,9 +270,9 @@ def fornitori_correnti(oggi: date) -> list[dict]:
                SELECT p.cod_fornitore, max(p.ragione_sociale) AS nome_run, max(c.conto_prevalente) AS conto_prevalente,
                       sum(importo_residuo) AS debito_totale,
                       sum(importo_residuo) FILTER (WHERE scad_originale < %(d)s::date) AS scaduto,
-                      sum(importo_residuo) FILTER (WHERE importo_residuo > 0 AND nuova_data IS NOT NULL) AS in_orizzonte,
+                      sum(importo_residuo) FILTER (WHERE importo_residuo > 0 AND nuova_data IS NOT NULL AND regola <> 'parcheggio_fuori_orizzonte') AS in_orizzonte,
                       sum(importo_residuo) FILTER (WHERE regola LIKE 'tagliata%%') AS tagliato,
-                      sum(importo_residuo) FILTER (WHERE regola IN ('non_collocabile','tagliata_non_collocabile')) AS parcheggiato
+                      sum(importo_residuo) FILTER (WHERE regola IN ('non_collocabile','tagliata_non_collocabile','parcheggio_fuori_orizzonte')) AS parcheggiato
                FROM tes_proposta_riga p LEFT JOIN c USING (cod_fornitore)
                WHERE p.run_id = %(r)s GROUP BY p.cod_fornitore""", {"r": run["run_id"], "d": data_run})}
         for f in righe:

@@ -8,7 +8,8 @@ Stesse definizioni della pagina Fornitori della Console Tesoreria, così i numer
 - di cui scaduto: scadenze con data DA DOCUMENTO precedente alla data del run;
 - Nell'orizzonte: importi positivi con una data di pagamento nel piano;
 - Tagliato: scadenze tagliate dal piano da regole (regola tagliata / tagliata_non_collocabile);
-- Parcheggiato: scadenze a fine orizzonte (non_collocabile delle classi 2-5 e tagliata_non_collocabile);
+- Parcheggiato: scadenze a fine orizzonte (non_collocabile delle classi 2-5 e tagliata_non_collocabile)
+  e classi parcheggiate fuori orizzonte (parcheggio_fuori_orizzonte, classe 5);
 - Elenco, Classe, Rilevanza, vincoli: versione dell'anagrafica in vigore oggi.
 
 Uso:
@@ -37,12 +38,12 @@ a AS (SELECT * FROM tes_anagrafica_fornitori WHERE valido_al IS NULL)
 SELECT p.cod_fornitore, max(p.ragione_sociale) AS fornitore, max(c.conto) AS conto, max(nc.n_conti) AS n_conti,
        sum(p.importo_residuo) AS debito,
        sum(p.importo_residuo) FILTER (WHERE p.scad_originale < (SELECT data_run FROM r)) AS scaduto,
-       sum(p.importo_residuo) FILTER (WHERE p.importo_residuo > 0 AND p.nuova_data IS NOT NULL) AS in_orizzonte,
+       sum(p.importo_residuo) FILTER (WHERE p.importo_residuo > 0 AND p.nuova_data IS NOT NULL AND p.regola <> 'parcheggio_fuori_orizzonte') AS in_orizzonte,
        sum(p.importo_residuo) FILTER (WHERE p.regola LIKE 'tagliata%%') AS tagliato,
        count(*) FILTER (WHERE p.regola LIKE 'tagliata%%') AS tagliato_n,
        sum(p.importo_residuo * greatest(0, p.nuova_data - p.scad_originale))
            FILTER (WHERE p.regola LIKE 'tagliata%%' AND p.nuova_data IS NOT NULL) AS euro_giorni,
-       sum(p.importo_residuo) FILTER (WHERE p.regola IN ('non_collocabile', 'tagliata_non_collocabile')) AS parcheggiato,
+       sum(p.importo_residuo) FILTER (WHERE p.regola IN ('non_collocabile', 'tagliata_non_collocabile', 'parcheggio_fuori_orizzonte')) AS parcheggiato,
        count(*) AS n_partite,
        bool_or(a.cod_fornitore IS NOT NULL) AS in_anagrafica,
        bool_or(a.in_elenco_acquisto) AS elenco, max(a.classe_priorita) AS classe, max(a.rilevanza) AS rilevanza,
@@ -152,7 +153,8 @@ def main(argv=None) -> int:
         ["Elenco, Classe, Rilevanza, vincoli", "Anagrafica fornitori su PostgreSQL, versione in vigore oggi"],
         ["Nell'orizzonte", "Importi positivi con una data di pagamento nel piano"],
         ["Tagliato", "Scadenze tagliate dal piano da regole (tagliata, tagliata_non_collocabile)"],
-        ["Parcheggiato", "Scadenze a fine orizzonte: non collocabili delle classi 2-5 e tagliate non collocabili"],
+        ["Parcheggiato", "Scadenze a fine orizzonte (non collocabili delle classi 2-5, tagliate non collocabili) "
+                         "e scadenze di classe 5 parcheggiate fuori orizzonte"],
         ["Ritardo medio tagliato", "Media ponderata sugli importi tagliati di (nuova data − scadenza da documento)"],
         ["Attenzione", "Il gestionale mostra lo stato importato, la proposta lo stato calcolato: "
                        "differenze con le schermate del gestionale sono attese finché la proposta non è importata"],

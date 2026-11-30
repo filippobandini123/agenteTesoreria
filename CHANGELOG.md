@@ -15,9 +15,10 @@ dell'aggiornamento. **⚠ migrazione prima** = eseguire la migrazione del databa
 - **Fabbisogno**: le scadenze parcheggiate fuori orizzonte non pesano sul fabbisogno; il foglio Fabbisogno e il JSON
   (`fabbisogno.fuori_orizzonte_n/_importo/_data`) le mostrano a parte. *Riepilogo_fornitori* non le conta nell'orizzonte.
 - **Console ed export per conto**: "Parcheggiato" comprende la classe 5 fuori orizzonte; "Nell'orizzonte" la esclude.
-- Effetto sul Report del 30/11 (anagrafica di ottobre, solo verifica): 295 scadenze di classe 5 per 1.459.829,78 €
-  passano da `non_collocabile` (28/01/2027) a `parcheggio_fuori_orizzonte` (04/02/2027); il picco di fabbisogno scende
-  da 1.954.070,74 € a 518.562,91 €. Pagamenti delle altre classi invariati.
+- Verifica (Report e anagrafica del 30/11, con la 0.6.3): 532 scadenze di classe 5 per 4.114.236,49 € parcheggiate al
+  04/02/2027; prima 1.637.484,78 € di classe 5 si pagavano nell'orizzonte (slittate) e 2.476.751,50 € erano parcheggiate
+  a fine orizzonte. Classi 0–4 invariate. Picco di fabbisogno da 2.334.005,80 € a 180.475,32 € (01/01/2027); restano
+  la quota classe 0 (68.272,77 €) e classe 1 (112.202,55 €). Verifica degli accordi invariata (oltre il fido dal 09/12).
 - Nessuna migrazione del database (la regola è un valore di testo in `tes_proposta_riga.regola`).
 
 ## 0.6.3 — 30/11/2026 — Report di cassa 2026-27

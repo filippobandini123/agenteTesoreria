@@ -3,6 +3,20 @@
 Versioni del pacchetto Tesoriere (agente, motore, console). Per ogni versione: cosa cambia e, se serve, l'ordine
 dell'aggiornamento. **⚠ migrazione prima** = eseguire la migrazione del database *prima* di aggiornare il codice.
 
+## 0.6.3 — 30/11/2026 — Report di cassa 2026-27
+Il Report ha una riga di incasso in più e i fornitori della previsione divisi per conto (righe Farmaco e
+Parafarmaco, Locazioni, Vari) invece che per modalità (RID, RIBA, Bonifico, rimaste vuote).
+- `fonti_dati.yaml` (versione 0.2.0): entrata "Incassi POS - Unicredit (causale IP)"; nuovo elenco `righe.fornitori`
+  con tutte le righe fornitori del totale uscite, usato solo dal controllo `cache_coerente`.
+- `carica.py`: il controllo somma l'elenco `fornitori` (un'etichetta assente si salta) più lo Scaduto; vale anche
+  la vecchia forma con `fornitori_rid/riba/bo`.
+- Effetto: nessuna variazione dei numeri della proposta (il motore ricalcola i fornitori dallo scadenzario); sparisce
+  il falso avviso di `cache_coerente` (da 45 a 16 giorni sul Report del 30/11: restano le differenze vere).
+- Il motore continua a includere le scadenze dei fornitori su conti diversi dai tre (es. Debiti vs Enti Tributari),
+  che il Report non conta nelle righe per conto (deciso 30/11).
+- Un Report precedente (senza la riga Unicredit) non si legge più con questa configurazione.
+- Nessuna migrazione del database.
+
 ## 0.6.2 — 10/11/2026 — Ambiente stabile e skill unica
 Contesto: dopo una ricostruzione del container il venv si è rotto (puntava al Python dell'immagine, cambiato da
 3.14.7 a 3.14.9) e l'agente seguiva una copia della skill riscritta dal curator di Hermes con percorsi `/data` inesistenti.

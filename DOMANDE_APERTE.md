@@ -68,6 +68,11 @@ scritto nella configurazione, quindi il sistema funziona anche prima della rispo
 - **Export per conto** con le definizioni della console. *(implementato 0.6.2)*
 - Da valutare: il socket Docker montato nel container Hermes (serve ad altri profili?).
 
+## Decise (30/11)
+- **Report di cassa 2026-27**: mappatura aggiornata (riga Unicredit, fornitori per conto). Il motore continua a
+  includere le scadenze dei fornitori su conti diversi da Farmaco, Locazioni e Vari (es. Debiti vs Enti Tributari),
+  anche se il Report non le conta nelle righe per conto: scelta prudente. *(implementato 0.6.3)*
+
 ## Nuove dal primo run (25/10) — le più importanti
 - **13/11**: ripianificato secondo le specifiche (`date_congelate` vuoto). *(implementato 26/10)*
 - **Look-ahead**: 60 giorni, parametro `allocazione.lookahead_giorni`. *(implementato 26/10)*

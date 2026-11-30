@@ -15,6 +15,9 @@ Parafarmaco, Locazioni, Vari) invece che per modalità (RID, RIBA, Bonifico, rim
 - **"Pagamenti anticipati per acquisti merce"** (la ex riga "Fornitori RID", rinominata nel Report): previsioni di
   pagamenti anticipati inserite a mano, ora lette come uscita fissa alla loro data (come le righe a budget, mai spostate).
   Prima il motore le ignorava: sul Report del 30/11 un'uscita di 400.000 € il 01/12 non entrava nel piano.
+  Verifica (Report e anagrafica del 30/11): scoperto del piano da regole da 298.741,26 € a 698.741,26 €; tagli da 40
+  (324.803,30 €) a 52 (493.022,28 €); classe 0 e accordi oltre il fido dal 09/12 (prima mai), scoperto massimo
+  205.718,98 € il 01/01/2027, 9 giorni.
   **Il Report va rinominato** prima di aggiornare il pacchetto: senza quella riga il run si ferma con errore.
 - Il motore continua a includere le scadenze dei fornitori su conti diversi dai tre (es. Debiti vs Enti Tributari),
   che il Report non conta nelle righe per conto (deciso 30/11).

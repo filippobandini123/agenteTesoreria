@@ -85,7 +85,7 @@ CREATE TABLE tes_proposta_riga (
     scadenza_corrente   DATE NOT NULL,
     nuova_data          DATE,                   -- NULL = non collocabile
     giorni_slittamento  INTEGER,                -- nuova_data - scad_originale
-    regola              TEXT NOT NULL,          -- protetta_cN | pagata_alla_data | scaduta_pagata | slittata | forzata_slitt_max | forzata_scaduto_max | non_collocabile | non_collocabile_invariata | fuori_orizzonte | sospesa | nota_credito | importo_zero
+    regola              TEXT NOT NULL,          -- protetta_cN | pagata_alla_data | scaduta_pagata | slittata | forzata_slitt_max | forzata_scaduto_max | non_collocabile | non_collocabile_invariata | fuori_orizzonte | parcheggio_fuori_orizzonte | sospesa | nota_credito | importo_zero
     motivo              TEXT,                   -- spiegazione leggibile
     nota_amm_proposta   TEXT,
     azione_operativa    TEXT,

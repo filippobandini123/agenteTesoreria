@@ -96,6 +96,7 @@ def azione_operativa(p: Partita, regole: dict, data_run: date | None = None) -> 
 
 
 NON_COLLOCABILI = ("non_collocabile", "tagliata_non_collocabile")
+FUORI_ORIZZONTE = "parcheggio_fuori_orizzonte"   # classi parcheggiate oltre l'orizzonte (regole.yaml)
 
 
 def verifica_accordi(ris: Risultato) -> dict:
@@ -312,6 +313,9 @@ def scrivi_excel(path: Path, ris: Risultato, controlli: list[Esito], regole: dic
             ("di cui da altri pagamenti (forzati e parcheggiati)", f["quota_altri"], EUR),
             ("Partite non collocabili (n.)", f["non_collocabili_n"], "0"),
             ("Partite non collocabili (importo)", f["non_collocabili_importo"], EUR),
+            ("Parcheggiate fuori orizzonte, fuori dal fabbisogno (n.)", f["fuori_orizzonte_n"], "0"),
+            ("Parcheggiate fuori orizzonte, fuori dal fabbisogno (importo)", f["fuori_orizzonte_importo"], EUR),
+            ("Data di parcheggio fuori orizzonte", _dt(f["fuori_orizzonte_data"]), DATA),
             ("Orizzonte", f"{ris.primo_pagamento:%d/%m/%Y} – {ris.ultimo_pagamento:%d/%m/%Y}", None),
             ("Fido considerato", -ris.limite if ris.limite < 0 else 0, EUR),
             ("Allerta", f"{al['semaforo']} {al['livello']}", None),
@@ -373,7 +377,7 @@ def scrivi_excel(path: Path, ris: Risultato, controlli: list[Esito], regole: dic
     agg = defaultdict(lambda: {"nome": "", "classe": None, "n": 0, "orizzonte": 0.0, "variato": 0.0,
                                "parcheggiato": 0.0, "eurogg": 0.0, "slitt_max": 0})
     for p in partite:
-        if p.nuova_data is None or p.importo <= 0:
+        if p.nuova_data is None or p.importo <= 0 or p.regola == FUORI_ORIZZONTE:
             continue
         a = agg[p.cod_fornitore]
         a["nome"], a["classe"] = p.ragione_sociale, p.classe
@@ -493,6 +497,7 @@ def sintesi(ris: Risultato, controlli: list[Esito], meta: dict, accordi: dict | 
     data_picco = max(fab, key=fab.get) if picco > 0 else None
     primo_scop = next((d for d in ris.giorni if fab[d] > 0.005), None)
     nc = [p for p in partite if p.regola in NON_COLLOCABILI]
+    pfo = [p for p in partite if p.regola == FUORI_ORIZZONTE]
     var = [p for p in partite if p.variata and p.importo > 0]
     saldo_min_d = min(ris.saldo_post, key=ris.saldo_post.get)
     per_classe = defaultdict(lambda: {"n": 0, "importo": 0.0})
@@ -514,7 +519,9 @@ def sintesi(ris: Risultato, controlli: list[Esito], meta: dict, accordi: dict | 
             "quota_classe_0": round(min(ris.quota_classe_0, picco), 2),
             "quota_classe_1": round(min(ris.quota_classe_1, max(0.0, picco - ris.quota_classe_0)), 2),
             "quota_altri": round(max(0.0, picco - ris.quota_classe_0 - ris.quota_classe_1), 2),
-            "non_collocabili_n": len(nc), "non_collocabili_importo": round(sum(p.importo for p in nc), 2)},
+            "non_collocabili_n": len(nc), "non_collocabili_importo": round(sum(p.importo for p in nc), 2),
+            "fuori_orizzonte_n": len(pfo), "fuori_orizzonte_importo": round(sum(p.importo for p in pfo), 2),
+            "fuori_orizzonte_data": str(pfo[0].nuova_data) if pfo else None},
         "spostamenti": {"n_righe": len(var), "importo_totale": round(sum(p.importo for p in var), 2),
                         "n_fornitori": len({p.cod_fornitore for p in var}), "per_classe": dict(per_classe),
                         "anticipati": sum(1 for p in var if p.nuova_data < p.scad_corrente)},

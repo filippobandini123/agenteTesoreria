@@ -10,6 +10,7 @@ Logica (vedi regole.yaml §6):
          si paga tutta, altrimenti pro quota per fornitore a rate intere
          (prima passata FIFO entro la quota, seconda passata sugli avanzi);
   4. le partite rimaste in coda sono parcheggiate a fine orizzonte;
+  (le classi di `parcheggio_fuori_orizzonte`, es. la 5, non entrano in coda: vanno N giorni dopo l'orizzonte);
   (piano in due fasi, regole.yaml `piano.modalita: due_fasi`: al punto 2 i tutelati vanno alla
    scadenza da documento senza guardare la cassa = piano da regole; poi il piano di taglio toglie,
    dal fornitore meno rilevante, i pagamenti di classe 1 che fanno sforare il fido e li ricolloca
@@ -244,6 +245,28 @@ def pianifica(partite: list[Partita], prev: Previsione, anagrafica: dict[int, Fo
     # cassa dopo i tagli e prima delle classi 2-5: se qui il fido è sforato, nemmeno tagliando tutto il
     # tagliabile si onorano classe 0 e accordi → è la verifica di sostenibilità degli accordi
     saldo_dopo_tagli = cassa.copia()
+
+    # --- 1-ter. classi parcheggiate fuori orizzonte (deciso 30/11: classe 5): mai pagate nell'orizzonte,
+    #     anche con cassa disponibile; le scadenze che cadono nell'orizzonte vanno N giorni dopo la sua fine
+    #     (così si spostano tutte insieme una volta ogni N giorni), quelle già oltre restano dove sono
+    pfo = regole.get("parcheggio_fuori_orizzonte") or {}
+    classi_pfo = {int(k) for k in (pfo.get("classi") or [])}
+    d_fuori = cal.prossimo(fine + timedelta(days=int(pfo.get("giorni_dopo_orizzonte", 7))))
+    if classi_pfo:
+        resto = []
+        for p in spostabili:
+            if p.classe not in classi_pfo:
+                resto.append(p)
+            elif p.scad_corrente > fine:
+                p.regola = "fuori_orizzonte"
+                p.motivo = (f"Classe {p.classe}: parcheggiata fuori orizzonte; la scadenza attuale "
+                            f"{_it(p.scad_corrente)} è già oltre l'orizzonte e resta invariata.")
+            else:
+                p.nuova_data, p.regola = d_fuori, "parcheggio_fuori_orizzonte"
+                p.motivo = (f"Classe {p.classe}: non si paga nell'orizzonte, anche con cassa disponibile; "
+                            f"parcheggiata al {_it(d_fuori)}, {int(pfo.get('giorni_dopo_orizzonte', 7))} giorni "
+                            f"dopo la fine dell'orizzonte ({_it(fine)}). Nessun effetto sulla cassa dell'orizzonte.")
+        spostabili = resto
 
     # --- 2. data di ingresso in coda delle spostabili
     da_originale = perim.get("data_desiderata", "scadenza_originale") == "scadenza_originale"

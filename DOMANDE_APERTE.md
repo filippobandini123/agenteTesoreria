@@ -74,6 +74,9 @@ scritto nella configurazione, quindi il sistema funziona anche prima della rispo
   anche se il Report non le conta nelle righe per conto: scelta prudente. *(implementato 0.6.3)*
 - **Pagamenti anticipati per acquisti merce**: la ex riga "Fornitori RID" del Report si rinomina così e contiene le
   previsioni inserite a mano dei pagamenti anticipati; il motore la legge come uscita fissa alla sua data. *(implementato 0.6.3)*
+- **Classe 5 sempre fuori orizzonte**, anche con cassa disponibile: parcheggio 7 giorni dopo la fine dell'orizzonte
+  (spostamento settimanale di tutte insieme); quelle già oltre restano dove sono; fuori dal fabbisogno ma mostrate a
+  parte nel foglio Fabbisogno; note di credito al seguito del pagamento. *(implementato 0.7.0)*
 
 ## Nuove dal primo run (25/10) — le più importanti
 - **13/11**: ripianificato secondo le specifiche (`date_congelate` vuoto). *(implementato 26/10)*

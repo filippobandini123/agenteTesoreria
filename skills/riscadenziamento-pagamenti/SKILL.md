@@ -203,5 +203,9 @@ messaggio, non nascoste. Allega il file con `MEDIA:`.
 - Il semaforo viene da `allerta.livello` (verde / giallo / rosso / rosso_prioritario): non ricalcolarlo.
 - `non_collocabile` = parcheggiata all'ultimo giorno dell'orizzonte: debito che genera fabbisogno, non un pagamento
   programmato. `non_collocabile_invariata` = già oltre l'orizzonte, resta dov'è.
+- `parcheggio_fuori_orizzonte` = classe 5 (regole.yaml `parcheggio_fuori_orizzonte`): non si paga mai nell'orizzonte,
+  anche con cassa disponibile; va 7 giorni dopo la fine dell'orizzonte (data in `fabbisogno.fuori_orizzonte_data`) e
+  NON entra nel fabbisogno. Nel messaggio riporta `fabbisogno.fuori_orizzonte_n` e `_importo` come debito parcheggiato
+  a parte, così non sembra sparito. Le scadenze di classe 5 già oltre l'orizzonte restano `fuori_orizzonte`.
 - Le note di credito seguono il primo pagamento del fornitore e sono nel tracciato di import.
 - Le partite non importabili (protocollo mancante) compaiono in *Azioni_operative* come "a mano".

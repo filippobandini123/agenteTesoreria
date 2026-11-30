@@ -11,7 +11,7 @@
 #  (vedi DOMANDE_APERTE.md).
 # =====================================================================
 
-versione: "0.6.1"   # allineata al pacchetto: vedi CHANGELOG.md
+versione: "0.7.0"   # allineata al pacchetto: vedi CHANGELOG.md
 data_versione: 2026-10-31
 autore: Filippo
 
@@ -255,6 +255,18 @@ non_collocabili:
                                     # il debito resta DENTRO la previsione e pesa
                                     # sul fabbisogno di quel giorno, senza sparire oltre l'orizzonte
   segnala_in: fabbisogno
+
+# Classi parcheggiate FUORI orizzonte (deciso 30/11): non si pagano mai nell'orizzonte, anche con cassa
+# disponibile, e non entrano nel fabbisogno (riga informativa a parte nel foglio Fabbisogno).
+#  - scadenza nell'orizzonte (anche scaduta) → primo giorno lavorativo da (fine orizzonte + giorni_dopo_orizzonte);
+#    con 7 giorni rientrano nell'orizzonte una volta a settimana e si spostano tutte insieme;
+#  - scadenza già oltre l'orizzonte → resta invariata;
+#  - note di credito: seguono il pagamento del fornitore come sempre;
+#  - non si applicano slittamento massimo, scaduto massimo e pagamento minimo dell'anagrafica.
+# Precedenza invariata: BLOC, regole automatiche e accordi vengono prima della classe da anagrafica.
+parcheggio_fuori_orizzonte:
+  classi: [5]
+  giorni_dopo_orizzonte: 7
 
 # ---------------------------------------------------------------------
 # 9. FABBISOGNO

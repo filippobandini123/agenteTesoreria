@@ -45,7 +45,8 @@ Responsabile del progetto: **Filippo**. Lingua di lavoro: **italiano**.
 - **Partita** = una scadenza del gestionale, chiave `numero_protocollo_effetto` → colonna **Protocollo** del tracciato.
 - `ScadOriginale` = scadenza da documento; `dat_scadenza` = scadenza variata internamente (quella che si sposta).
 - **Classi**: 0 intoccabile (stipendi, tributi, F24, BLOC, TC, PDR, classe 0 da anagrafica) · 1 da tutelare
-  (elenco acquisto, classe 1 da anagrafica, corrente degli accordi) · 2–5 spostabili · default 3.
+  (elenco acquisto, classe 1 da anagrafica, corrente degli accordi) · 2–4 spostabili · 5 parcheggiata sempre fuori
+  orizzonte (7 giorni dopo la fine, fuori dal fabbisogno, dal 30/11) · default 3.
   Precedenza: BLOC > regole automatiche > accordo > anagrafica > default.
 - **Vincolo**: saldo + fido (1.000.000) − cuscinetto (0) ≥ 0. Look-ahead 60 giorni. Rate intere, niente parziali.
 - **Piano in due fasi**: (1) piano da regole: protetti alle loro date, tutelati alla scadenza da documento senza guardare

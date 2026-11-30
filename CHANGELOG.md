@@ -3,6 +3,23 @@
 Versioni del pacchetto Tesoriere (agente, motore, console). Per ogni versione: cosa cambia e, se serve, l'ordine
 dell'aggiornamento. **⚠ migrazione prima** = eseguire la migrazione del database *prima* di aggiornare il codice.
 
+## 0.7.0 — 30/11/2026 — Classe 5 parcheggiata fuori orizzonte
+- **Regola nuova** (`regole.yaml` 0.7.0, sezione `parcheggio_fuori_orizzonte`, classi `[5]`, `giorni_dopo_orizzonte: 7`):
+  i fornitori di classe 5 non si pagano mai nell'orizzonte, anche con cassa disponibile.
+  - Scadenza nell'orizzonte (anche scaduta) → primo giorno lavorativo da fine orizzonte + 7 giorni, regola
+    `parcheggio_fuori_orizzonte`: rientrano nell'orizzonte una volta a settimana e si spostano tutte insieme.
+  - Scadenza già oltre l'orizzonte → invariata (`fuori_orizzonte`).
+  - Note di credito: seguono il pagamento del fornitore (quindi anche loro oltre l'orizzonte).
+  - Slittamento massimo, scaduto massimo e pagamento minimo dell'anagrafica non si applicano alla classe 5.
+  - Precedenza invariata: BLOC, regole automatiche e accordi vengono prima della classe da anagrafica.
+- **Fabbisogno**: le scadenze parcheggiate fuori orizzonte non pesano sul fabbisogno; il foglio Fabbisogno e il JSON
+  (`fabbisogno.fuori_orizzonte_n/_importo/_data`) le mostrano a parte. *Riepilogo_fornitori* non le conta nell'orizzonte.
+- **Console ed export per conto**: "Parcheggiato" comprende la classe 5 fuori orizzonte; "Nell'orizzonte" la esclude.
+- Effetto sul Report del 30/11 (anagrafica di ottobre, solo verifica): 295 scadenze di classe 5 per 1.459.829,78 €
+  passano da `non_collocabile` (28/01/2027) a `parcheggio_fuori_orizzonte` (04/02/2027); il picco di fabbisogno scende
+  da 1.954.070,74 € a 518.562,91 €. Pagamenti delle altre classi invariati.
+- Nessuna migrazione del database (la regola è un valore di testo in `tes_proposta_riga.regola`).
+
 ## 0.6.3 — 30/11/2026 — Report di cassa 2026-27
 Il Report ha una riga di incasso in più e i fornitori della previsione divisi per conto (righe Farmaco e
 Parafarmaco, Locazioni, Vari) invece che per modalità (RID, RIBA, Bonifico, rimaste vuote).
